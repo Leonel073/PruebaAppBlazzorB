@@ -1,0 +1,68 @@
+﻿@using AppBlazzor.Entities
+<h2>@titulo</h2>
+@inject NavigationManager navigationManager
+@inject LibroServices libroServices
+
+
+<EditForm Model="@oLibroFormCLS" OnValidSubmit="@guardar">
+    <DataAnnotationsValidator />
+    <div class="mt-3">
+        <label>Id Libro</label>
+        <InputNumber class="form-control" @bind-Value="oLibroFormCLS.IdLibro" />
+        <ValidationMessage For="(() => oLibroFormCLS.IdLibro)" />
+    </div>
+    <div class="mt-3">
+        <label>Titulo</label>
+        <InputText class="form-control" @bind-Value="oLibroFormCLS.titulo" />
+        <ValidationMessage For="(() => oLibroFormCLS.titulo)" />
+    </div>
+    <div class="m-3">
+        <label>Resumen</label>
+        <InputTextArea class="form-control" @bind-Value=oLibroFormCLS.resumen />
+        <ValidationMessage For="(() => oLibroFormCLS.resumen)" />
+    </div>
+    <div class="mt-3">
+        <button type="submit" class="btn btn-success">Guardar</button>
+        <button class="btn btn-danger" @onclick="regresar">Regresar</button>
+    </div>
+</EditForm>
+@code {
+    public LibroFormCLS oLibroFormCLS { get; set; } = new LibroFormCLS();
+
+    [Parameter]
+    public int idLibro { get; set; }
+
+    public string titulo { get; set; } = "";
+
+    protected override Task OnInitializedAsync()
+    {
+        if (idLibro == 0) 
+        {
+            titulo = "Agregar Libro";
+        }
+        else
+        {
+            titulo = "Editar Libro";
+            var libroListCLS = libroServices.recuperarLibroPorId(idLibro);
+            oLibroFormCLS.IdLibro = libroListCLS.idLibro;
+            oLibroFormCLS.titulo = libroListCLS.titulo;
+            oLibroFormCLS.resumen = libroListCLS.resumen;
+
+
+        }
+        return base.OnInitializedAsync();
+    }
+
+    private void guardar()
+    {
+        if(titulo=="Agregar Libro")
+        {
+            libroServices.guardarLibro(oLibroFormCLS);
+            navigationManager.NavigateTo("Libro");
+        }
+    }
+    private void regresar()
+    {
+        navigationManager.NavigateTo("/Libro");
+    }
+}

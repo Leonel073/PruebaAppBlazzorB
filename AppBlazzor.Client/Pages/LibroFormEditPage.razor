@@ -1,0 +1,7 @@
+﻿@page "/formLibro/edit/{idlibro}"
+
+<FormLibro idLibro="int.Parse(idlibro)"/>
+@code {
+    [Parameter]
+    public string? idlibro { get; set; } = null;
+}
